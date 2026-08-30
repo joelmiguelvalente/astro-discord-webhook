@@ -1,64 +1,122 @@
-# 🚀 Discord Webhook
+# Discord Webhook
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+Envia mensajes estilizados a tus canales de Discord usando webhooks. Incluye perfiles guardados en el navegador, editor markdown, multiples archivos adjuntos y personalizacion completa del embed.
 
-> 🎯 **Objetivo:** Aprender a enviar mensajes personalizados a Discord usando un formulario en Astro.
+## Caracteristicas
 
-## 🌐 Estructura del Proyecto
+- Enviar embeds estilizados a Discord via webhook
+- Editor markdown (EasyMDE) para el contenido del mensaje
+- Selector de perfil directo en el formulario de envio
+- Sistema de perfiles guardados en localStorage (nombre, avatar, webhook, color, footer)
+- Perfil por defecto incluido
+- Archivos adjuntos multiples (ZIP, JPG, PNG, GIF, PDF, etc.)
+- Interfaz con tabs: Enviar mensaje / Gestionar perfiles
+- Color personalizado para el embed
+- SVGs importados desde assets (no inline)
+
+## Requisitos
+
+- Node.js >= 22.12.0
+- pnpm
+
+## Estructura del proyecto
 
 ```text
 /
 ├── public/
+│   └── favicon.svg
 ├── src/
+│   ├── assets/              # SVGs (github, linkedin, x, discord)
 │   ├── components/
-│   │   └── discord-form.astro
+│   │   ├── discord-form.astro   # Formulario de envio
+│   │   └── profiles-tab.astro   # Gestion de perfiles (CRUD)
+│   ├── hooks/
+│   │   ├── profile-storage.ts   # Almacenamiento compartido (localStorage)
+│   │   ├── profiles.ts          # Logica CRUD de perfiles
+│   │   ├── send-form.ts         # Logica del formulario de envio
+│   │   └── tabs.ts              # Cambio de pestanas
+│   ├── layouts/
+│   │   └── Layout.astro         # Layout principal
 │   ├── lib/
-│   │   ├── sendToDiscordWebhook.js
-│   │   └── default.json
+│   │   ├── default.json         # Perfil por defecto
+│   │   └── sendToDiscordWebhook.js
 │   ├── pages/
-│   │   ├── index.astro
-│   │   └── api/send-discord.ts
-│   ├── consts.ts
-├── .env
-└── astro.config.mjs
+│   │   ├── index.astro          # Pagina principal con tabs
+│   │   └── api/
+│   │       └── send-discord.ts  # API route
+│   └── styles/
+│       └── global.css
+├── astro.config.mjs
+├── package.json
+└── tsconfig.json
 ```
 
-## 🔧 Cómo obtener el Webhook de Discord
+## Aliases de ruta
+
+Se usan aliases para simplificar imports:
+
+| Alias | Ruta |
+|-------|------|
+| `@components/*` | `src/components/*` |
+| `@hooks/*` | `src/hooks/*` |
+| `@lib/*` | `src/lib/*` |
+| `@layouts/*` | `src/layouts/*` |
+| `@assets/*` | `src/assets/*` |
+| `@styles/*` | `src/styles/*` |
+
+## Instalacion
+
+```sh
+pnpm install
+```
+
+## Comandos
+
+| Comando         | Accion                                     |
+|-----------------|--------------------------------------------|
+| `pnpm install`  | Instala las dependencias                   |
+| `pnpm dev`      | Inicia el servidor en `localhost:4321`     |
+| `pnpm build`    | Compila el proyecto para produccion        |
+| `pnpm preview`  | Previsualiza el build antes de desplegar   |
+
+## Como obtener el Webhook de Discord
 
 1. Entra a tu servidor de Discord.
 2. Ve al canal donde quieras que lleguen los mensajes.
-3. Haz clic en el icono de engranaje (⚙️) → **Integraciones** → **Webhooks**.
-4. Crea uno nuevo, copia la URL. Se verá así:
+3. Haz clic en el icono de engranaje (Settings) > Integraciones > Webhooks.
+4. Crea uno nuevo y copia la URL.
+
+La URL tiene este formato:
 
 ```
 https://discord.com/api/webhooks/000000000000000000/abcdefghijklmnopqrstuvwxyz1234567890abcdef
 ```
 
-## 🔁 Configuración base constante (`src/lib/default.json`)
+## Uso
 
-```json
-{
-  "color": "#5865F2",
-  "username": "AstroBot",
-  "avatar_url": "https://i.imgur.com/AfFp7pu.png",
-  "footer": {
-    "text": "Enviado DiscordMessage",
-    "icon_url": "https://i.imgur.com/5RHR6Ku.png"
-  }
-}
-```
+### Tab: Enviar mensaje
 
-## ⚙️ Comandos útiles
+1. Selecciona un perfil del dropdown "Perfil" en la parte superior.
+2. Los campos se rellenan automaticamente (webhook, username, avatar, footer, color).
+3. Completa el titulo, escribe el contenido con markdown y opcionalmente adjunta archivos.
+4. Haz clic en "Enviar a Discord".
 
-| Comando             | Acción                                 |
-|---------------------|----------------------------------------|
-| `pnpm install`      | Instala las dependencias               |
-| `pnpm dev`          | Inicia el servidor en `localhost:4321`|
-| `pnpm build`        | Compila tu proyecto                    |
-| `pnpm preview`      | Previsualiza antes de desplegar        |
+### Tab: Perfiles
 
-## 🧠 ¿Y ahora qué?
+- Crea perfiles con nombre, username, webhook URL, avatar, footer y color.
+- Los perfiles se guardan en el navegador (localStorage).
+- Selecciona un perfil como activo haciendo clic en el.
+- Editar un perfil: haz clic en "editar" junto al nombre.
+- El perfil por defecto no se puede eliminar.
+- Los cambios se reflejan automaticamente en el dropdown del formulario de envio.
 
-Ya puedes editar `index.astro` para crear tu formulario, y enviar los datos al webhook usando `/api/send-discord.ts`.
+## Stack tecnico
+
+- [Astro 7](https://astro.build/) - Framework web
+- [Tailwind CSS 4](https://tailwindcss.com/) - Estilos
+- [EasyMDE](https://github.com/sparksuite/simplemde-markdown-editor) - Editor markdown
+- [Vercel](https://vercel.com/) - Despliegue (adaptador SSR)
+
+## Licencia
+
+MIT

@@ -1,9 +1,8 @@
 {
 	"username": "Bot",
 	"avatar_url": "https://i.imgur.com/AfFp7pu.png",
-	"footer": {
-		"text": "ZCode",
-		"icon": "https://i.imgur.com/ft7aM0n.png"
-	},
+	"footer_text": "ZCode",
+	"footer_icon_url": "https://i.imgur.com/ft7aM0n.png",
+	"webhook_url": "",
 	"color": "#5865F2"
 }

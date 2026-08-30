@@ -1,27 +1,44 @@
 ---
-import '../styles/global.css';
+import '@styles/global.css';
+import GithubIcon from '@assets/github.svg';
+import LinkedinIcon from '@assets/linkedin.svg';
+import XIcon from '@assets/x.svg';
+import DiscordIcon from '@assets/discord.svg';
 ---
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<meta name="generator" content={Astro.generator} />
-<title>Enviar mensaje a Discord</title>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	<meta name="generator" content={Astro.generator} />
+	<title>Discord Webhook - Enviar mensajes</title>
+	<meta name="description" content="Envia mensajes estilizados a Discord usando webhooks. Perfiles guardados, multiples archivos y personalizacion completa." />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
 </head>
-<body>
-	<section class="container xl:w-5xl lg:w-4xl md:w-5xl xs:w-full mx-auto">
+<body class="bg-gray-50 min-h-screen">
+	<main class="max-w-3xl mx-auto px-4 sm:px-6">
 		<slot />
-		<footer class="py-6">
-			<div class="flex justify-center items-center gap-6 mb-3">
-				<a href="https://github.com/joelmiguelvalente" class="font-semibold text-blue-600 w-[2rem] h-[2rem] block" target="_blank" rel="external"><span class="sr-only">Github</span><img src="../src/assets/github.svg" alt="Github" loading="eage"></a>
-				<a href="https://linkedin.com/in/joelmiguelvalente/" class="font-semibold text-blue-600 w-[2rem] h-[2rem] block" target="_blank" rel="external"><span class="sr-only">Linkedin</span><img src="../src/assets/linkedin.svg" alt="Linkedin" loading="eage"></a>
-				<a href="https://x.com/JvalenteM92" class="font-semibold text-blue-600 w-[2rem] h-[2rem] block" target="_blank" rel="external"><span class="sr-only">X</span><img src="../src/assets/x.svg" alt="X" loading="eage"></a>
-				<a href="https://discord.com/users/465203938900049920" class="font-semibold text-blue-600 w-[2rem] h-[2rem] block" target="_blank" rel="external"><span class="sr-only">Discord</span><img src="../src/assets/discord.svg" alt="Discord" loading="eage"></a>
+	</main>
+
+	<footer class="border-t border-gray-200 mt-12">
+		<div class="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+			<div class="flex justify-center items-center gap-5 mb-3">
+				<a href="https://github.com/joelmiguelvalente" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Github">
+					<GithubIcon class="w-5 h-5" />
+				</a>
+				<a href="https://linkedin.com/in/joelmiguelvalente/" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Linkedin">
+					<LinkedinIcon class="w-5 h-5" />
+				</a>
+				<a href="https://x.com/JvalenteM92" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="X">
+					<XIcon class="w-5 h-5" />
+				</a>
+				<a href="https://discord.com/users/465203938900049920" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+					<DiscordIcon class="w-5 h-5" />
+				</a>
 			</div>
-			<p class="text-center">Miguel92 &copy; 2025</p>
-		</footer>
-	</section>
+			<p class="text-center text-sm text-gray-400">Miguel92 &copy; 2025</p>
+		</div>
+	</footer>
 </body>
 </html>

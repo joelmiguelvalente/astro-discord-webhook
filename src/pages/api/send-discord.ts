@@ -1,52 +1,52 @@
 import type { APIRoute } from "astro";
-import { sendToDiscordWebhook } from "../../lib/sendToDiscordWebhook.js";
+import { sendToDiscordWebhook } from "@lib/sendToDiscordWebhook.js";
 
-// Función para obtener los datos del request según el tipo de contenido
-async function getRequestData(request: Request) {
-  	const contentType = request.headers.get("content-type") || "";
-  	//
-  	if (contentType.includes("application/json")) {
-    	return await request.json();
-  	}
-  	//
-  	if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
-   	return await request.formData();
-  	}
-  	//
-  	throw new Error("Content-Type no válido. Solo se permite JSON o FORM");
+function extractData(body: Record<string, unknown>) {
+	return {
+		webhook: typeof body.webhook === 'string' ? body.webhook : '',
+		title: typeof body.title === 'string' ? body.title : '',
+		description: typeof body.description === 'string' ? body.description : '',
+		color: typeof body.color === 'string' ? body.color : '#5865F2',
+		username: typeof body.username === 'string' ? body.username : '',
+		avatar_url: typeof body.avatar_url === 'string' ? body.avatar_url : '',
+		footer_text: typeof body.footer_text === 'string' ? body.footer_text : '',
+		footer_icon_url: typeof body.footer_icon_url === 'string' ? body.footer_icon_url : '',
+	};
 }
 
-// Función para extraer los valores del formulario o JSON
-function extractData(formData: FormData) {
-  return {
-    webhook: formData.get('webhook')?.toString(),
-    title: formData.get('title')?.toString(),
-    description: formData.get('description')?.toString(),
-    color: formData.get('color')?.toString(),
-    username: formData.get('username')?.toString(),
-    avatar_url: formData.get('avatar_url')?.toString(),
-    footer_text: formData.get('footer_text')?.toString(),         // ¡cambio importante!
-    footer_icon_url: formData.get('footer_icon_url')?.toString(), // ¡cambio importante!
-    file: formData.get('file'),
-  };
-}
-
-// Handler principal
 export const POST: APIRoute = async ({ request }) => {
-  	try {
-   	// Obtener los datos del request
-   	const data = await getRequestData(request);
-   	// Extraer los valores relevantes
-   	const { webhook, title, description, color, username, avatar_url, footer_text, footer_icon_url, file } = extractData(data);
-   	// Enviar mensaje a Discord
-   	const footer = { text: footer_text, icon_url: footer_icon_url };
-   	await sendToDiscordWebhook({ webhook, title, description, color, username, avatar_url, footer, file });
+	try {
+		const contentType = request.headers.get("content-type") || "";
+		let body: Record<string, unknown>;
 
-   	return new Response("Mensaje enviado correctamente", { status: 200 });
-  	} catch (error) {
-  		// Log para diagnóstico
-    	console.error(error);
-    	// Responder con un mensaje de error
-    	return new Response(`Error: ${error.message}`, { status: 500 });
-  	}
+		if (contentType.includes("application/json")) {
+			body = await request.json();
+		} else if (contentType.includes("multipart/form-data") || contentType.includes("application/x-www-form-urlencoded")) {
+			const formData = await request.formData();
+			body = Object.fromEntries(formData.entries());
+		} else {
+			return new Response("Content-Type no válido", { status: 400 });
+		}
+
+		const { webhook, title, description, color, username, avatar_url, footer_text, footer_icon_url } = extractData(body);
+
+		if (!webhook) {
+			return new Response("El webhook es obligatorio", { status: 400 });
+		}
+
+		const footer = { text: footer_text, icon_url: footer_icon_url };
+		await sendToDiscordWebhook({ webhook, title, description, color, username, avatar_url, footer });
+
+		return new Response(JSON.stringify({ success: true }), {
+			status: 200,
+			headers: { "Content-Type": "application/json" },
+		});
+	} catch (error) {
+		console.error(error);
+		const message = error instanceof Error ? error.message : "Error desconocido";
+		return new Response(JSON.stringify({ success: false, error: message }), {
+			status: 500,
+			headers: { "Content-Type": "application/json" },
+		});
+	}
 };

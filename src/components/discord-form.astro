@@ -1,69 +1,127 @@
 ---
-import Input from '../components/Input.astro';
-//
-import { JsonData } from '../consts';
-const { username, avatar_url, footer: { text, icon }, color } = JsonData;
 ---
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
-<div class="container">
-	<div class="py-4 text-center text-slate-900 rounded-lg mt-4 mb-6">
-		<h1 class="font-bold text-2xl">📢 Enviar mensaje a Discord</h1>
+<div id="sendTab">
+	<div class="mb-6">
+		<h2 class="text-lg font-semibold text-gray-900 mb-1">Enviar mensaje a Discord</h2>
+		<p class="text-sm text-gray-500">Completa los campos y envia un embed estilizado a tu canal de Discord.</p>
 	</div>
-	
-	<form method="POST" id="discordForm" enctype="multipart/form-data" class="grid grid-cols-4 gap-4">
 
-		<div class="col-span-3">
-			<Input label="Tu webhook" name="webhook" type="url" placeholder="https://discord.com/api/webhooks/000000000000000000/abcdefghijklmnopqrstuvwxyz1234567890abcdef" />
-			<Input label="Título" name="title" type="text" placeholder="Titulo para tu mensaje" />
-			<div class="mb-3">
-				<label for="description" class="block text-sm/6 font-medium text-gray-900">Mensaje</label>
-            <textarea name="description" id="description" rows="6" class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"></textarea>
-         </div>
-		</div>
-
-		<div class="col-span-3">
-			<Input label="Color (hex)" name="color" type="color" value={color} />
-
-			<div class="mb-3">
-			  	<label for="file" class="block text-sm font-medium text-gray-900">Archivo</label>
-				<input type="file" name="file" id="file" class="block w-full text-sm p-4 text-gray-900 bg-white rounded-md shadow-sm border-gray-300 focus:ring-indigo-500 focus:border-indigo-500" />
+	<form id="discordForm" class="space-y-4" enctype="multipart/form-data">
+		<div class="bg-white rounded-lg border border-gray-200 p-5">
+			<div class="flex items-center justify-between mb-3">
+				<h3 class="text-sm font-medium text-gray-700">Mensaje</h3>
+				<div class="flex items-center gap-2">
+					<label for="profileSelect" class="text-xs text-gray-500">Perfil:</label>
+					<select id="profileSelect"
+						class="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-sm text-gray-700 focus:outline-2 focus:outline-indigo-600 cursor-pointer">
+					</select>
+				</div>
 			</div>
 
-			<Input label="Username" name="username" type="text" value={username} />
-			<Input label="Avatar URL" name="avatar_url" type="url" value={avatar_url} />
-			<Input label="Footer Text" name="footer_text" type="text" value={text} />
-			<Input label="Footer Icon URL" name="footer_icon_url" type="url" value={icon} />
+			<div class="space-y-3">
+				<div>
+					<label for="webhook" class="block text-sm font-medium text-gray-700 mb-1">URL del Webhook *</label>
+					<input type="url" id="webhook" name="webhook" required
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="https://discord.com/api/webhooks/..." />
+				</div>
 
+				<div>
+					<label for="title" class="block text-sm font-medium text-gray-700 mb-1">Titulo del embed</label>
+					<input type="text" id="title" name="title"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="Titulo para tu mensaje" />
+				</div>
+
+				<div>
+					<label for="description" class="block text-sm font-medium text-gray-700 mb-1">Contenido *</label>
+					<textarea id="description" name="description" rows="6"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600 resize-y"
+						placeholder="Escribe tu mensaje aqui. Soporta markdown (negrita, cursiva, listas, etc.)"></textarea>
+				</div>
+
+				<div>
+					<label for="file" class="block text-sm font-medium text-gray-700 mb-1">Archivos adjuntos</label>
+					<input type="file" id="file" name="file" multiple
+						class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+					<p class="mt-1 text-xs text-gray-400">ZIP, JPG, PNG, GIF, PDF, etc. Puedes seleccionar multiples archivos.</p>
+				</div>
+			</div>
 		</div>
 
-		<div class="col-start-1 col-end-7">
-			<button type="submit" class="bg-slate-600 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-200">Enviar a Discord</button>
+		<div class="bg-white rounded-lg border border-gray-200 p-5">
+			<h3 class="text-sm font-medium text-gray-700 mb-3">Configuracion del embed</h3>
+
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div>
+					<label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+					<input type="text" id="username" name="username"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="Nombre de usuario" />
+				</div>
+
+				<div>
+					<label for="avatar_url" class="block text-sm font-medium text-gray-700 mb-1">Avatar URL</label>
+					<input type="url" id="avatar_url" name="avatar_url"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="https://example.com/avatar.png" />
+				</div>
+
+				<div>
+					<label for="footer_text" class="block text-sm font-medium text-gray-700 mb-1">Footer texto</label>
+					<input type="text" id="footer_text" name="footer_text"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="Texto del pie de pagina" />
+				</div>
+
+				<div>
+					<label for="footer_icon_url" class="block text-sm font-medium text-gray-700 mb-1">Footer icono URL</label>
+					<input type="url" id="footer_icon_url" name="footer_icon_url"
+						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
+						placeholder="https://example.com/icon.png" />
+				</div>
+
+				<div>
+					<label for="color" class="block text-sm font-medium text-gray-700 mb-1">Color del embed</label>
+					<div class="flex items-center gap-2">
+						<input type="color" id="color" name="color" value="#5865F2"
+							class="h-9 w-14 rounded-md border border-gray-300 cursor-pointer" />
+						<span id="colorHex" class="text-sm text-gray-500 font-mono">#5865F2</span>
+					</div>
+				</div>
+			</div>
 		</div>
-		
+
+		<div class="flex items-center gap-3">
+			<button type="submit" id="btnSend"
+				class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-md shadow-sm transition">
+				Enviar a Discord
+			</button>
+			<span id="sendStatus" class="text-sm hidden"></span>
+		</div>
 	</form>
-
 </div>
-<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
-<script type="module">
-	const easyMDE = new EasyMDE({ element: document.getElementById("description") });
 
-	const form = document.getElementById("discordForm");
-	form.addEventListener("submit", async (e) => {
-    	e.preventDefault();
-    	const formData = new FormData(form);
-    	formData.set("description", easyMDE.value());
-
-    	const response = await fetch("/api/send-discord", {
-      	method: "POST",
-      	body: formData
-    	});
-    	if (response.ok) {
-    		// Limpiar formulario
-      	form.reset();
-      	// Redirigir al index
-      	window.location.href = "/";
-    	} else {
-      	alert("Hubo un error al enviar el mensaje.");
-    	}
-  	});
+<script>
+	import '@hooks/send-form.ts';
+</script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script is:inline>
+	document.addEventListener('DOMContentLoaded', function() {
+		if (typeof EasyMDE !== 'undefined') {
+			window.__easyMde = new EasyMDE({
+				element: document.getElementById('description'),
+				autosave: { enabled: false },
+				toolbar: [
+					'bold', 'italic', 'strikethrough', '|',
+					'heading', 'code', 'quote', '|',
+					'unordered-list', 'ordered-list', '|',
+					'link', 'image', '|',
+					'preview', 'side-by-side', '|',
+					'reset'
+				],
+				status: false,
+			});
+		}
+	});
 </script>
