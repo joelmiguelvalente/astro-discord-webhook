@@ -17,8 +17,12 @@ pnpm-debug.log*
 .env
 .env.production
 
-# macOS-specific files
-.DS_Store
+# vercel
+.vercel/
 
-# jetbrains setting folder
+# editors
+.vscode/
 .idea/
+
+# macOS
+.DS_Store
