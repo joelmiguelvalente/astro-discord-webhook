@@ -1,3 +1,10 @@
 allowBuilds:
   esbuild: false
   sharp: set this to true or false
+overrides:
+  '@ungap/structured-clone': '^1.3.1'
+  '@mapbox/node-pre-gyp>tar': '^7.5.24'
+minimumReleaseAgeExclude:
+  - '@astrojs/runtime@0.1.6'
+  - '@astrojs/vite-plugin-astro@0.1.9'
+  - astro@7.5.4
