@@ -18,11 +18,13 @@ export const POST: APIRoute = async ({ request }) => {
 	try {
 		const contentType = request.headers.get("content-type") || "";
 		let body: Record<string, unknown>;
+		let files: File[] = [];
 
 		if (contentType.includes("application/json")) {
 			body = await request.json();
 		} else if (contentType.includes("multipart/form-data") || contentType.includes("application/x-www-form-urlencoded")) {
 			const formData = await request.formData();
+			files = formData.getAll("file").filter((v): v is File => typeof v !== "string" && v.size > 0);
 			body = Object.fromEntries(formData.entries());
 		} else {
 			return new Response("Content-Type no válido", { status: 400 });
@@ -35,7 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
 		}
 
 		const footer = { text: footer_text, icon_url: footer_icon_url };
-		await sendToDiscordWebhook({ webhook, title, description, color, username, avatar_url, footer });
+		await sendToDiscordWebhook({ webhook, title, description, color, username, avatar_url, footer, files });
 
 		return new Response(JSON.stringify({ success: true }), {
 			status: 200,

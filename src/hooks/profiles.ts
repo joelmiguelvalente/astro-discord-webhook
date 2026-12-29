@@ -1,4 +1,5 @@
-import { loadProfiles, saveProfiles, getActiveId, setActiveId, generateId, DEFAULT_PROFILE, type Profile } from './profile-storage';
+import { loadProfiles, saveProfiles, getActiveId, setActiveId, generateId, parseImportedProfiles, mergeImportedProfiles, applyProfileImport, type Profile } from './profile-storage';
+import { bindImageUpload } from './image-upload';
 
 let editingId: string | null = null;
 
@@ -10,30 +11,109 @@ const btnCancelProfile = document.getElementById('btnCancelProfile');
 const btnDeleteProfile = document.getElementById('btnDeleteProfile');
 const pfColor = document.getElementById('pf_color') as HTMLInputElement | null;
 const pfColorHex = document.getElementById('pf_color_hex');
+const btnExportAll = document.getElementById('btnExportAll');
+const btnImportAll = document.getElementById('btnImportAll');
+const importAllInput = document.getElementById('importAllInput') as HTMLInputElement | null;
+const importProfileInput = document.getElementById('importProfileInput') as HTMLInputElement | null;
+let importTargetId: string | null = null;
+
+function downloadJson(data: unknown, filename: string) {
+	const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, '\t')], { type: 'application/json' }));
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	a.click();
+	URL.revokeObjectURL(url);
+}
+
+async function readJsonFile(file: File): Promise<Profile[]> {
+	try {
+		return parseImportedProfiles(JSON.parse(await file.text()));
+	} catch (e) {
+		throw new Error(e instanceof SyntaxError ? 'El archivo no es un JSON valido.' : (e as Error).message);
+	}
+}
+
+function refresh() {
+	renderList();
+	window.dispatchEvent(new Event('profiles-updated'));
+}
+
+function closeAllMenus() {
+	document.querySelectorAll('.profile-menu-wrap').forEach(wrap => {
+		wrap.querySelector('.profile-menu')?.classList.add('hidden');
+		wrap.querySelector('.menu-btn')?.setAttribute('aria-expanded', 'false');
+	});
+}
+
+document.addEventListener('click', (e) => {
+	if (!(e.target as HTMLElement).closest('.profile-menu-wrap')) closeAllMenus();
+});
+document.addEventListener('keydown', (e) => {
+	if (e.key === 'Escape') closeAllMenus();
+});
 
 function renderList() {
 	const profiles = loadProfiles();
 	const activeId = getActiveId();
+	if (btnExportAll) btnExportAll.textContent = `Exportar todos (${profiles.length})`;
 	if (!profilesList) return;
 	profilesList.innerHTML = '';
 
 	profiles.forEach(p => {
 		const li = document.createElement('li');
 		const isActive = p.id === activeId;
-		li.className = `flex items-center justify-between px-3 py-2 rounded-md text-sm cursor-pointer transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-50'}`;
+		li.className = `flex items-center gap-1 min-w-0 px-3 py-2 rounded-md text-sm transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-50'}`;
 		li.innerHTML = `
-			<span class="flex items-center gap-2">
-				<span class="inline-block w-2 h-2 rounded-full ${isActive ? 'bg-indigo-500' : 'bg-gray-300'}"></span>
-				${escapeHtml(p.name)}
+			<span class="profile-name flex flex-1 items-center gap-2 min-w-0 cursor-pointer">
+				<span class="inline-block shrink-0 w-2 h-2 rounded-full ${isActive ? 'bg-indigo-500' : 'bg-gray-300'}"></span>
+				<span class="truncate min-w-0">${escapeHtml(p.name)}</span>
 			</span>
-			<button type="button" class="edit-btn text-gray-400 hover:text-indigo-600 text-xs" data-id="${p.id}" title="Editar">editar</button>
+			<div class="profile-menu-wrap relative shrink-0">
+				<button type="button" class="menu-btn flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-white transition" data-id="${p.id}" title="Opciones del perfil" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del perfil">
+					<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+				</button>
+				<div class="profile-menu hidden absolute right-0 top-full z-30 mt-1 min-w-36 rounded-md border border-gray-200 bg-white py-1 shadow-lg" role="menu">
+					<button type="button" class="export-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Exportar (JSON)</button>
+					<button type="button" class="import-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Importar (JSON)</button>
+					<button type="button" class="edit-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Editar</button>
+				</div>
+			</div>
 		`;
-		li.querySelector('span')?.addEventListener('click', () => {
-			setActiveId(p.id);
-			renderList();
+		const nameEl = li.querySelector('.profile-name') as HTMLElement | null;
+		if (nameEl) {
+			nameEl.title = p.name;
+			nameEl.addEventListener('click', () => {
+				setActiveId(p.id);
+				renderList();
+				fillForm(p);
+			});
+		}
+		li.querySelector('.menu-btn')?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const menu = li.querySelector('.profile-menu');
+			const willOpen = menu?.classList.contains('hidden');
+			closeAllMenus();
+			if (willOpen) {
+				menu?.classList.remove('hidden');
+				li.querySelector('.menu-btn')?.setAttribute('aria-expanded', 'true');
+			}
+		});
+		li.querySelector('.export-btn')?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			closeAllMenus();
+			const slug = p.name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || p.id;
+			downloadJson(p, `${slug}.json`);
+		});
+		li.querySelector('.import-btn')?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			closeAllMenus();
+			importTargetId = p.id;
+			importProfileInput?.click();
 		});
 		li.querySelector('.edit-btn')?.addEventListener('click', (e) => {
 			e.stopPropagation();
+			closeAllMenus();
 			fillForm(p);
 		});
 		profilesList.appendChild(li);
@@ -133,5 +213,47 @@ profileForm?.addEventListener('submit', (e) => {
 	renderList();
 	window.dispatchEvent(new Event('profiles-updated'));
 });
+
+btnExportAll?.addEventListener('click', () => {
+	const stamp = new Date().toISOString().slice(0, 10);
+	downloadJson(loadProfiles(), `discord-perfiles-${stamp}.json`);
+});
+
+btnImportAll?.addEventListener('click', () => importAllInput?.click());
+
+importAllInput?.addEventListener('change', async () => {
+	const file = importAllInput.files?.[0];
+	importAllInput.value = '';
+	if (!file) return;
+	try {
+		const imported = await readJsonFile(file);
+		saveProfiles(mergeImportedProfiles(loadProfiles(), imported));
+		resetForm();
+		refresh();
+	} catch (e) {
+		alert(`No se pudo importar: ${(e as Error).message}`);
+	}
+});
+
+importProfileInput?.addEventListener('change', async () => {
+	const file = importProfileInput.files?.[0];
+	importProfileInput.value = '';
+	if (!file || !importTargetId) return;
+	try {
+		const [imported] = await readJsonFile(file);
+		const profiles = applyProfileImport(loadProfiles(), importTargetId, imported);
+		saveProfiles(profiles);
+		const updated = profiles.find(p => p.id === importTargetId);
+		if (updated && editingId === importTargetId) fillForm(updated);
+		refresh();
+	} catch (e) {
+		alert(`No se pudo importar: ${(e as Error).message}`);
+	} finally {
+		importTargetId = null;
+	}
+});
+
+bindImageUpload('pf_avatar_url', 'pf_avatar_file', 'pf_avatar_status');
+bindImageUpload('pf_footer_icon_url', 'pf_footer_icon_file', 'pf_footer_icon_status');
 
 renderList();

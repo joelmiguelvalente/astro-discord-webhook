@@ -1,4 +1,5 @@
 import { loadProfiles, getActiveId, setActiveId, getActiveProfile, DEFAULT_PROFILE, type Profile } from './profile-storage';
+import { bindImageUpload } from './image-upload';
 
 declare global {
 	interface Window {
@@ -66,6 +67,9 @@ if (colorInput) {
 
 populateProfileSelect();
 fillFormFromProfile();
+
+bindImageUpload('avatar_url', 'avatar_file', 'avatar_status');
+bindImageUpload('footer_icon_url', 'footer_icon_file', 'footer_icon_status');
 
 const form = document.getElementById('discordForm') as HTMLFormElement | null;
 const btnSend = document.getElementById('btnSend') as HTMLButtonElement | null;
