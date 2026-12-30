@@ -2,106 +2,201 @@
 ---
 <div id="sendTab">
 	<div class="mb-6">
-		<h2 class="text-lg font-semibold text-gray-900 mb-1">Enviar mensaje a Discord</h2>
-		<p class="text-sm text-gray-500">Completa los campos y envia un embed estilizado a tu canal de Discord.</p>
+		<h2 class="text-xl font-bold tracking-tight">Enviar mensaje a Discord</h2>
+		<p class="text-sm text-slate-500 dark:text-zinc-400">Completa los campos y previsualiza tu embed en tiempo real antes de enviarlo.</p>
 	</div>
 
-	<form id="discordForm" class="space-y-4" enctype="multipart/form-data">
-		<div class="bg-white rounded-lg border border-gray-200 p-5">
-			<div class="flex items-center justify-between mb-3">
-				<h3 class="text-sm font-medium text-gray-700">Mensaje</h3>
-				<div class="flex items-center gap-2">
-					<label for="profileSelect" class="text-xs text-gray-500">Perfil:</label>
-					<select id="profileSelect"
-						class="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-sm text-gray-700 focus:outline-2 focus:outline-indigo-600 cursor-pointer">
-					</select>
-				</div>
-			</div>
-
-			<div class="space-y-3">
-				<div>
-					<label for="webhook" class="block text-sm font-medium text-gray-700 mb-1">URL del Webhook *</label>
-					<input type="url" id="webhook" name="webhook" required
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="https://discord.com/api/webhooks/..." />
-				</div>
-
-				<div>
-					<label for="title" class="block text-sm font-medium text-gray-700 mb-1">Titulo del embed</label>
-					<input type="text" id="title" name="title"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="Titulo para tu mensaje" />
-				</div>
-
-				<div>
-					<label for="description" class="block text-sm font-medium text-gray-700 mb-1">Contenido *</label>
-					<textarea id="description" name="description" rows="6"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600 resize-y"
-						placeholder="Escribe tu mensaje aqui. Soporta markdown (negrita, cursiva, listas, etc.)"></textarea>
-				</div>
-
-				<div>
-					<label for="file" class="block text-sm font-medium text-gray-700 mb-1">Archivos adjuntos</label>
-					<input type="file" id="file" name="file" multiple
-						class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
-					<p class="mt-1 text-xs text-gray-400">ZIP, JPG, PNG, GIF, PDF, etc. Puedes seleccionar multiples archivos.</p>
-				</div>
-			</div>
-		</div>
-
-		<div class="bg-white rounded-lg border border-gray-200 p-5">
-			<h3 class="text-sm font-medium text-gray-700 mb-3">Configuracion del embed</h3>
-
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-				<div>
-					<label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
-					<input type="text" id="username" name="username"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="Nombre de usuario" />
-				</div>
-
-				<div>
-					<label for="avatar_url" class="block text-sm font-medium text-gray-700 mb-1">Avatar URL</label>
-					<input type="url" id="avatar_url" name="avatar_url"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="https://example.com/avatar.png" />
-					<input type="file" id="avatar_file" accept="image/*" class="block w-full min-w-0 mt-1.5 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
-					<p id="avatar_status" class="mt-1 text-xs text-gray-400">o sube una imagen y se rellena la URL.</p>
-				</div>
-
-				<div>
-					<label for="footer_text" class="block text-sm font-medium text-gray-700 mb-1">Footer texto</label>
-					<input type="text" id="footer_text" name="footer_text"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="Texto del pie de pagina" />
-				</div>
-
-				<div>
-					<label for="footer_icon_url" class="block text-sm font-medium text-gray-700 mb-1">Footer icono URL</label>
-					<input type="url" id="footer_icon_url" name="footer_icon_url"
-						class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-2 focus:outline-indigo-600"
-						placeholder="https://example.com/icon.png" />
-					<input type="file" id="footer_icon_file" accept="image/*" class="block w-full min-w-0 mt-1.5 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
-					<p id="footer_icon_status" class="mt-1 text-xs text-gray-400">o sube una imagen y se rellena la URL.</p>
-				</div>
-
-				<div>
-					<label for="color" class="block text-sm font-medium text-gray-700 mb-1">Color del embed</label>
+	<form id="discordForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" enctype="multipart/form-data">
+		<div class="lg:col-span-7 space-y-6 min-w-0">
+			<!-- Mensaje -->
+			<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm p-5 sm:p-6 space-y-5">
+				<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+					<h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Mensaje</h3>
 					<div class="flex items-center gap-2">
-						<input type="color" id="color" name="color" value="#5865F2"
-							class="h-9 w-14 rounded-md border border-gray-300 cursor-pointer" />
-						<span id="colorHex" class="text-sm text-gray-500 font-mono">#5865F2</span>
+						<label for="profileSelect" class="text-xs text-slate-500 dark:text-zinc-400">Perfil:</label>
+						<div class="relative">
+							<select id="profileSelect" class="appearance-none text-xs font-medium bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40 cursor-pointer">
+							</select>
+							<svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+						</div>
+					</div>
+				</div>
+
+				<div class="space-y-5">
+					<div>
+						<div class="flex items-center justify-between mb-1.5">
+							<label for="webhook" class="text-xs font-medium">URL del Webhook <span class="text-rose-500">*</span></label>
+							<button type="button" id="btnTestWebhook" class="text-xs font-medium px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">Probar</button>
+						</div>
+						<div class="relative">
+							<input type="password" id="webhook" name="webhook" required autocomplete="off"
+								class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 pl-3.5 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40 focus:border-[#5865F2]"
+								placeholder="https://discord.com/api/webhooks/123456789/token-secreto" />
+							<button type="button" id="btnToggleWebhook" title="Mostrar u ocultar token" aria-label="Mostrar u ocultar webhook"
+								class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 p-1">
+								<svg id="eyeOpen" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+								<svg id="eyeClosed" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a3 3 0 004.24 4.24M9.88 5.1A10.6 10.6 0 0112 5c6 0 9.54 6 9.54 6a17 17 0 01-3.2 3.82M6.2 6.2A17.3 17.3 0 002.46 12s3.54 6 9.54 6c.8 0 1.57-.1 2.3-.29"/></svg>
+							</button>
+						</div>
+						<p id="webhookTestStatus" class="mt-1 text-xs hidden"></p>
+					</div>
+
+					<div>
+						<div class="flex items-center justify-between mb-1.5">
+							<label for="title" class="text-xs font-medium">Título del embed</label>
+							<span id="titleCounter" class="text-[11px] text-slate-400">0 / 256</span>
+						</div>
+						<input type="text" id="title" name="title" maxlength="256"
+							class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40 focus:border-[#5865F2]"
+							placeholder="Título para tu mensaje" />
+					</div>
+
+					<div>
+						<div class="flex items-center justify-between mb-1.5">
+							<label for="description" class="text-xs font-medium">Contenido <span class="text-rose-500">*</span></label>
+							<span id="descCounter" class="text-[11px] text-slate-400">0 / 4096</span>
+						</div>
+						<div class="rounded-xl border border-slate-200 dark:border-zinc-700 overflow-hidden focus-within:ring-2 focus-within:ring-[#5865F2]/40 focus-within:border-[#5865F2]">
+							<textarea id="description" name="description" rows="5" maxlength="4096"
+								class="w-full text-sm bg-white dark:bg-zinc-900 px-3.5 py-3 focus:outline-none resize-y"
+								placeholder="Escribe tu mensaje aquí. Soporta Markdown (negrita, cursiva, listas, etc.)"></textarea>
+						</div>
+					</div>
+
+					<div>
+						<label for="file" class="block text-xs font-medium mb-1.5">Archivos adjuntos</label>
+						<label for="file" id="dropzone" class="flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border-2 border-dashed border-slate-200 dark:border-zinc-700 hover:border-[#5865F2]/70 hover:bg-[#5865F2]/5 cursor-pointer transition text-center">
+							<svg class="w-6 h-6 text-[#5865F2]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+							</svg>
+							<span class="text-xs font-medium text-slate-600 dark:text-zinc-300">Arrastra archivos aquí o <span class="text-[#5865F2] underline">explora en tu equipo</span></span>
+							<span class="text-[11px] text-slate-400">ZIP, JPG, PNG, GIF, PDF &mdash; múltiples archivos permitidos</span>
+							<input type="file" id="file" name="file" multiple class="hidden" />
+						</label>
+						<ul id="fileList" class="mt-2 space-y-1"></ul>
+					</div>
+				</div>
+			</div>
+
+			<!-- Configuración del embed -->
+			<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm p-5 sm:p-6 space-y-5">
+				<h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 pb-3 border-b border-slate-100 dark:border-zinc-800">Configuración del embed</h3>
+
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div>
+						<label for="username" class="block text-xs font-medium mb-1.5">Username</label>
+						<input type="text" id="username" name="username"
+							class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40"
+							placeholder="Nombre de usuario" />
+					</div>
+
+					<div>
+						<label for="avatar_url" class="block text-xs font-medium mb-1.5">Avatar URL</label>
+						<div class="flex items-center gap-2">
+							<span id="avatarPreview" class="w-10 h-10 rounded-full bg-[#5865F2]/15 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-xs font-bold text-[#5865F2] shrink-0 overflow-hidden">B</span>
+							<div class="relative flex-1 min-w-0">
+								<input type="url" id="avatar_url" name="avatar_url"
+									class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 pl-3 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40"
+									placeholder="https://example.com/avatar.png" />
+								<label for="avatar_file" title="Subir imagen" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-[#5865F2] hover:bg-slate-100 dark:hover:bg-zinc-700 cursor-pointer">
+									<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+									<span class="sr-only">Subir imagen de avatar</span>
+								</label>
+							</div>
+							<input type="file" id="avatar_file" accept="image/*" class="hidden" />
+						</div>
+						<p id="avatar_status" class="mt-1 text-xs text-slate-400">o sube una imagen y se rellena la URL.</p>
+					</div>
+
+					<div>
+						<label for="footer_text" class="block text-xs font-medium mb-1.5">Texto del footer</label>
+						<input type="text" id="footer_text" name="footer_text"
+							class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40"
+							placeholder="Texto del pie de página" />
+					</div>
+
+					<div>
+						<label for="footer_icon_url" class="block text-xs font-medium mb-1.5">Ícono del footer (URL)</label>
+						<div class="flex items-center gap-2">
+							<span id="footerPreview" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-[11px] font-bold text-slate-500 shrink-0 overflow-hidden">ZC</span>
+							<div class="relative flex-1 min-w-0">
+								<input type="url" id="footer_icon_url" name="footer_icon_url"
+									class="w-full text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/50 pl-3 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/40"
+									placeholder="https://example.com/icon.png" />
+								<label for="footer_icon_file" title="Subir imagen" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-[#5865F2] hover:bg-slate-100 dark:hover:bg-zinc-700 cursor-pointer">
+									<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+									<span class="sr-only">Subir imagen del ícono del footer</span>
+								</label>
+							</div>
+							<input type="file" id="footer_icon_file" accept="image/*" class="hidden" />
+						</div>
+						<p id="footer_icon_status" class="mt-1 text-xs text-slate-400">o sube una imagen y se rellena la URL.</p>
+					</div>
+				</div>
+
+				<div>
+					<label for="color" class="block text-xs font-medium mb-2">Color del embed</label>
+					<div class="flex flex-wrap items-center gap-2.5">
+						<button type="button" class="color-swatch w-7 h-7 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-transparent hover:scale-110 transition" data-color="#5865F2" style="background:#5865F2" title="#5865F2"></button>
+						<button type="button" class="color-swatch w-7 h-7 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-transparent hover:scale-110 transition" data-color="#22C55E" style="background:#22C55E" title="#22C55E"></button>
+						<button type="button" class="color-swatch w-7 h-7 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-transparent hover:scale-110 transition" data-color="#EF4444" style="background:#EF4444" title="#EF4444"></button>
+						<button type="button" class="color-swatch w-7 h-7 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-transparent hover:scale-110 transition" data-color="#F59E0B" style="background:#F59E0B" title="#F59E0B"></button>
+						<button type="button" class="color-swatch w-7 h-7 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-transparent hover:scale-110 transition" data-color="#EC4899" style="background:#EC4899" title="#EC4899"></button>
+						<span class="w-px h-5 bg-slate-200 dark:bg-zinc-700 mx-1"></span>
+						<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 cursor-pointer">
+							<input type="color" id="color" name="color" value="#5865F2" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0" />
+							<span id="colorHex" class="text-xs font-mono text-slate-600 dark:text-zinc-300 uppercase">#5865F2</span>
+						</label>
 					</div>
 				</div>
 			</div>
 		</div>
 
-		<div class="flex items-center gap-3">
+		<!-- Columna derecha: vista previa + enviar -->
+		<div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4 min-w-0">
+			<div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+				<div class="px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+					<span class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+						<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Vista previa en Discord
+					</span>
+					<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">En tiempo real</span>
+				</div>
+
+				<div class="p-5 bg-[#313338] text-[#DBDEE1]">
+					<div class="flex items-start gap-3.5">
+						<div id="previewAvatar" class="w-10 h-10 rounded-full bg-[#5865F2] text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden shadow">
+							<span>B</span>
+						</div>
+						<div class="min-w-0 flex-1">
+							<div class="flex items-center gap-1.5 mb-1">
+								<span id="previewUsername" class="font-medium text-sm text-white truncate">Bot</span>
+								<span class="px-1.5 py-0.5 bg-[#5865F2] text-white text-[10px] font-semibold rounded-[4px] uppercase tracking-wide">APP</span>
+								<span class="text-[11px] text-[#949BA4] ml-1">Hoy a las 10:53</span>
+							</div>
+							<div class="mt-1.5 bg-[#2B2D31] rounded-[4px] border-l-4 p-3.5 max-w-md shadow-sm" id="previewEmbed" style="border-color:#5865F2">
+								<div id="previewTitle" class="font-semibold text-white text-sm mb-1.5">Título del embed</div>
+								<div id="previewDescription" class="text-[13px] text-[#DBDEE1] whitespace-pre-wrap break-words leading-relaxed">El contenido de tu mensaje aparecerá aquí.</div>
+								<div class="mt-3 pt-1 flex items-center gap-2 text-[11px] text-[#949BA4]">
+									<span id="previewFooterIcon" class="w-4 h-4 rounded-full bg-zinc-700 inline-flex items-center justify-center text-[8px] font-bold text-white shrink-0 overflow-hidden">Z</span>
+									<span id="previewFooterText">ZCode</span>
+									<span>&bull;</span>
+									<span>Hoy a las 10:53</span>
+								</div>
+							</div>
+							<ul id="previewFiles" class="mt-2 space-y-1.5"></ul>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<button type="submit" id="btnSend"
-				class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-md shadow-sm transition">
+				class="w-full py-3.5 px-5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold text-sm shadow-lg shadow-[#5865F2]/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+				<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+				</svg>
 				Enviar a Discord
 			</button>
-			<span id="sendStatus" class="text-sm hidden"></span>
+			<p id="sendStatus" class="text-sm text-center hidden"></p>
 		</div>
 	</form>
 </div>

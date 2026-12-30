@@ -1,1 +1,65 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+/* EasyMDE: toolbar compacta y adaptada al tema, sin bordes dobles */
+.EasyMDEContainer .CodeMirror {
+	background: transparent;
+	font-size: 0.875rem;
+	min-height: 150px;
+	color: #0f172a;
+}
+.dark .EasyMDEContainer .CodeMirror { color: #e5e7eb; }
+
+.EasyMDEContainer .editor-toolbar {
+	background: #f8fafc;
+	border: none;
+	border-bottom: 1px solid #e2e8f0;
+	border-radius: 0;
+	opacity: 1;
+	padding: 6px 10px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+.dark .EasyMDEContainer .editor-toolbar { background: #27272a; border-bottom-color: #3f3f46; }
+
+.EasyMDEContainer .editor-toolbar button,
+.EasyMDEContainer .editor-toolbar a {
+	color: #475569;
+	border: none;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+}
+.dark .EasyMDEContainer .editor-toolbar button,
+.dark .EasyMDEContainer .editor-toolbar a { color: #d4d4d8; }
+.EasyMDEContainer .editor-toolbar button:hover,
+.EasyMDEContainer .editor-toolbar a:hover,
+.EasyMDEContainer .editor-toolbar button.active,
+.EasyMDEContainer .editor-toolbar a.active {
+	background: #e2e8f0;
+	color: #5865F2;
+}
+.dark .EasyMDEContainer .editor-toolbar button:hover,
+.dark .EasyMDEContainer .editor-toolbar a:hover,
+.dark .EasyMDEContainer .editor-toolbar button.active,
+.dark .EasyMDEContainer .editor-toolbar a.active { background: #3f3f46; }
+
+.EasyMDEContainer .editor-toolbar i.separator { border-color: #e2e8f0; width: 1px; height: 16px; margin: 0 4px; }
+.dark .EasyMDEContainer .editor-toolbar i.separator { border-color: #3f3f46; }
+.EasyMDEContainer .editor-toolbar i.separator::before { display: none; }
+.EasyMDEContainer .editor-statusbar { display: none; }
+.EasyMDEContainer .CodeMirror-cursor { border-left-color: #5865F2; }
+.EasyMDEContainer .CodeMirror-focused .CodeMirror-selected,
+.EasyMDEContainer .CodeMirror-selected { background: #c7d2fe; }
+.dark .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected,
+.dark .EasyMDEContainer .CodeMirror-selected { background: #3730a3; }

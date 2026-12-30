@@ -15,30 +15,80 @@ import DiscordIcon from '@assets/discord.svg';
 	<title>Discord Webhook - Enviar mensajes</title>
 	<meta name="description" content="Envia mensajes estilizados a Discord usando webhooks. Perfiles guardados, multiples archivos y personalizacion completa." />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
+	<script is:inline>
+		try {
+			if (localStorage.getItem('discord_theme') === 'dark') document.documentElement.classList.add('dark');
+		} catch {}
+	</script>
 </head>
-<body class="bg-gray-50 min-h-screen">
-	<main class="max-w-3xl mx-auto px-4 sm:px-6">
+<body class="min-h-screen bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 transition-colors duration-200 flex flex-col">
+	<header class="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+			<div class="flex items-center gap-3">
+				<div class="w-9 h-9 rounded-xl bg-[#5865F2] flex items-center justify-center text-white shadow-sm shadow-[#5865F2]/30 shrink-0">
+					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+					</svg>
+				</div>
+				<div class="min-w-0">
+					<h1 class="text-sm sm:text-base font-bold leading-tight">Discord Webhook</h1>
+					<p class="text-xs text-slate-500 dark:text-zinc-400 hidden sm:block">Envía mensajes estilizados a tus canales</p>
+				</div>
+			</div>
+
+			<nav class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700/60" aria-label="Tabs">
+				<button id="tabSend" type="button" class="tab-btn flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865F2]/50" data-tab="send">
+					<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+					</svg>
+					Enviar mensaje
+				</button>
+				<button id="tabProfiles" type="button" class="tab-btn flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865F2]/50" data-tab="profiles">
+					<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+					</svg>
+					Perfiles
+				</button>
+			</nav>
+
+			<button id="btnTheme" type="button" title="Cambiar tema" aria-label="Cambiar tema"
+				class="p-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-700 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865F2]/50">
+				<svg id="themeMoon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+				</svg>
+				<svg id="themeSun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+				</svg>
+			</button>
+		</div>
+	</header>
+
+	<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
 		<slot />
 	</main>
 
-	<footer class="border-t border-gray-200 mt-12">
-		<div class="max-w-3xl mx-auto px-4 sm:px-6 py-6">
-			<div class="flex justify-center items-center gap-5 mb-3">
-				<a href="https://github.com/joelmiguelvalente" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Github">
-					<GithubIcon class="w-5 h-5" />
+	<footer class="border-t border-slate-200 dark:border-zinc-800 py-5 px-4">
+		<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+			<div class="flex items-center gap-4">
+				<a href="https://github.com/joelmiguelvalente" class="text-slate-400 hover:text-[#5865F2] transition" target="_blank" rel="noopener noreferrer" aria-label="Github">
+					<GithubIcon class="w-4 h-4" />
 				</a>
-				<a href="https://linkedin.com/in/joelmiguelvalente/" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Linkedin">
-					<LinkedinIcon class="w-5 h-5" />
+				<a href="https://linkedin.com/in/joelmiguelvalente/" class="text-slate-400 hover:text-[#5865F2] transition" target="_blank" rel="noopener noreferrer" aria-label="Linkedin">
+					<LinkedinIcon class="w-4 h-4" />
 				</a>
-				<a href="https://x.com/JvalenteM92" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="X">
-					<XIcon class="w-5 h-5" />
+				<a href="https://x.com/JvalenteM92" class="text-slate-400 hover:text-[#5865F2] transition" target="_blank" rel="noopener noreferrer" aria-label="X">
+					<XIcon class="w-4 h-4" />
 				</a>
-				<a href="https://discord.com/users/465203938900049920" class="text-gray-400 hover:text-gray-600 transition" target="_blank" rel="noopener noreferrer" aria-label="Discord">
-					<DiscordIcon class="w-5 h-5" />
+				<a href="https://discord.com/users/465203938900049920" class="text-slate-400 hover:text-[#5865F2] transition" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+					<DiscordIcon class="w-4 h-4" />
 				</a>
 			</div>
-			<p class="text-center text-sm text-gray-400">Miguel92 &copy; 2025</p>
+			<p class="text-xs text-slate-400">Miguel92 &copy; 2025-2026</p>
 		</div>
 	</footer>
 </body>
 </html>
+
+<script>
+	import '@hooks/tabs.ts';
+</script>

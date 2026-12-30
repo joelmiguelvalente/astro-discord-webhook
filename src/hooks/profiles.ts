@@ -17,6 +17,7 @@ const profileSearch = document.getElementById('profileSearch') as HTMLInputEleme
 const categoryFilter = document.getElementById('categoryFilter') as HTMLSelectElement | null;
 const profileCategories = document.getElementById('profileCategories') as HTMLDataListElement | null;
 const profilesEmpty = document.getElementById('profilesEmpty');
+const profileActiveBadge = document.getElementById('profileActiveBadge');
 const btnExportAll = document.getElementById('btnExportAll');
 const btnImportAll = document.getElementById('btnImportAll');
 const importAllInput = document.getElementById('importAllInput') as HTMLInputElement | null;
@@ -90,22 +91,22 @@ function renderList() {
 	visible.forEach(p => {
 		const li = document.createElement('li');
 		const isActive = p.id === activeId;
-		li.className = `flex items-center gap-1 min-w-0 px-3 py-2 rounded-md text-sm transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-50'}`;
+		li.className = `flex items-center gap-1 min-w-0 px-3 py-2.5 rounded-xl text-sm transition ${isActive ? 'bg-[#5865F2]/10 border border-[#5865F2]/20 text-[#5865F2] dark:text-[#a5b4fc] font-medium' : 'border border-transparent text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800'}`;
 		li.innerHTML = `
-			<span class="profile-name flex flex-1 items-center gap-2 min-w-0 cursor-pointer">
-				<span class="inline-block shrink-0 w-2 h-2 rounded-full ${isActive ? 'bg-indigo-500' : 'bg-gray-300'}"></span>
-				<span class="truncate min-w-0">${escapeHtml(p.name)}</span>
-				${p.category ? `<span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-normal text-gray-500 max-w-24 truncate">${escapeHtml(p.category)}</span>` : ''}
+			<span class="profile-name flex flex-1 items-center gap-2.5 min-w-0 cursor-pointer">
+				<span class="inline-block shrink-0 w-2 h-2 rounded-full ${isActive ? 'bg-[#5865F2]' : 'bg-slate-300 dark:bg-zinc-600'}"></span>
+				<span class="flex-1 truncate min-w-0">${escapeHtml(p.name)}</span>
+				${p.category ? `<span class="shrink-0 rounded bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[10px] font-normal text-slate-500 dark:text-zinc-400 max-w-24 truncate">${escapeHtml(p.category)}</span>` : ''}
 			</span>
 			<div class="profile-menu-wrap relative shrink-0">
-				<button type="button" class="menu-btn flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-white transition" data-id="${p.id}" title="Opciones del perfil" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del perfil">
+				<button type="button" class="menu-btn flex items-center justify-center w-7 h-7 rounded-md text-slate-400 hover:text-[#5865F2] transition" data-id="${p.id}" title="Opciones del perfil" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del perfil">
 					<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
 				</button>
-				<div class="profile-menu hidden absolute right-0 top-full z-30 mt-1 min-w-36 rounded-md border border-gray-200 bg-white py-1 shadow-lg" role="menu">
-					<button type="button" class="export-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Exportar (JSON)</button>
-					<button type="button" class="import-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Importar (JSON)</button>
-					<button type="button" class="edit-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Editar</button>
-					<button type="button" class="duplicate-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Duplicar</button>
+				<div class="profile-menu hidden absolute right-0 top-full z-30 mt-1 min-w-36 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-1 shadow-lg" role="menu">
+					<button type="button" class="export-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-slate-700 dark:text-zinc-200 hover:bg-[#5865F2]/10 hover:text-[#5865F2] dark:hover:text-[#a5b4fc]" data-id="${p.id}" role="menuitem">Exportar (JSON)</button>
+					<button type="button" class="import-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-slate-700 dark:text-zinc-200 hover:bg-[#5865F2]/10 hover:text-[#5865F2] dark:hover:text-[#a5b4fc]" data-id="${p.id}" role="menuitem">Importar (JSON)</button>
+					<button type="button" class="edit-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-slate-700 dark:text-zinc-200 hover:bg-[#5865F2]/10 hover:text-[#5865F2] dark:hover:text-[#a5b4fc]" data-id="${p.id}" role="menuitem">Editar</button>
+					<button type="button" class="duplicate-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-slate-700 dark:text-zinc-200 hover:bg-[#5865F2]/10 hover:text-[#5865F2] dark:hover:text-[#a5b4fc]" data-id="${p.id}" role="menuitem">Duplicar</button>
 				</div>
 			</div>
 		`;
@@ -179,9 +180,10 @@ function fillForm(profile: Profile) {
 		if (el) el.value = (profile[key] as string) || '';
 	});
 	if (pfColor) pfColor.value = profile.color || '#5865F2';
-	if (pfColorHex) pfColorHex.textContent = profile.color || '#5865F2';
+	if (pfColorHex) pfColorHex.textContent = (profile.color || '#5865F2').toUpperCase();
 	showWebhookError('');
 	btnDeleteProfile?.classList.toggle('hidden', profile.id === 'default');
+	profileActiveBadge?.classList.toggle('hidden', profile.id !== getActiveId());
 }
 
 function showWebhookError(msg: string) {
@@ -201,6 +203,7 @@ function resetForm() {
 	if (pfColor) pfColor.value = '#5865F2';
 	if (pfColorHex) pfColorHex.textContent = '#5865F2';
 	btnDeleteProfile?.classList.add('hidden');
+	profileActiveBadge?.classList.add('hidden');
 }
 
 function escapeHtml(str: string) {
@@ -215,8 +218,10 @@ function getField(id: string): string {
 }
 
 pfColor?.addEventListener('input', () => {
-	if (pfColorHex && pfColor) pfColorHex.textContent = pfColor.value;
+	if (pfColorHex && pfColor) pfColorHex.textContent = pfColor.value.toUpperCase();
 });
+
+window.addEventListener('theme-changed', renderList);
 
 btnNewProfile?.addEventListener('click', resetForm);
 
