@@ -63,3 +63,44 @@
 .EasyMDEContainer .CodeMirror-selected { background: #c7d2fe; }
 .dark .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected,
 .dark .EasyMDEContainer .CodeMirror-selected { background: #3730a3; }
+
+/* Markdown renderizado en la vista previa, con la escala tipografica de Discord */
+.discord-markdown { font-size: 0.8125rem; line-height: 1.45; }
+.discord-markdown > *:first-child { margin-top: 0; }
+.discord-markdown > *:last-child { margin-bottom: 0; }
+.discord-markdown h1 { font-size: 1.5em; font-weight: 700; color: #f2f3f5; margin: 0.6em 0 0.35em; }
+.discord-markdown h2 { font-size: 1.25em; font-weight: 700; color: #f2f3f5; margin: 0.6em 0 0.35em; }
+.discord-markdown h3 { font-size: 1.05em; font-weight: 700; color: #f2f3f5; margin: 0.6em 0 0.35em; }
+.discord-markdown p { margin: 0 0 0.5em; }
+.discord-markdown strong { font-weight: 700; color: #f2f3f5; }
+.discord-markdown em { font-style: italic; }
+.discord-markdown del { text-decoration: line-through; }
+.discord-markdown a { color: #00a8fc; text-decoration: none; }
+.discord-markdown a:hover { text-decoration: underline; }
+.discord-markdown ul, .discord-markdown ol { margin: 0.35em 0; padding-left: 1.5em; }
+.discord-markdown ul { list-style: disc; }
+.discord-markdown ol { list-style: decimal; }
+.discord-markdown li { margin: 0.15em 0; }
+.discord-markdown blockquote {
+	border-left: 4px solid #4e5058;
+	padding-left: 0.75em;
+	margin: 0.4em 0;
+	color: #b5bac1;
+}
+.discord-markdown code {
+	background: #2b2d31;
+	color: #dbdee1;
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+	font-size: 0.9em;
+}
+.discord-markdown pre {
+	background: #2b2d31;
+	border: 1px solid #1e1f22;
+	border-radius: 4px;
+	padding: 0.6em 0.75em;
+	margin: 0.4em 0;
+	overflow-x: auto;
+}
+.discord-markdown pre code { background: transparent; padding: 0; }
+.discord-markdown hr { border: none; border-top: 1px solid #4e5058; margin: 0.5em 0; }

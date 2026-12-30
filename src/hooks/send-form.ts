@@ -1,3 +1,5 @@
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import { loadProfiles, getActiveId, setActiveId, getActiveProfile, DEFAULT_PROFILE, isValidWebhookUrl, type Profile } from './profile-storage';
 import { bindImageUpload } from './image-upload';
 
@@ -131,7 +133,16 @@ function updatePreview() {
 	const pTitle = document.getElementById('previewTitle');
 	if (pTitle) pTitle.textContent = title || 'Título del embed';
 	const pDesc = document.getElementById('previewDescription');
-	if (pDesc) pDesc.textContent = description || 'El contenido de tu mensaje aparecerá aquí.';
+	if (pDesc) {
+		if (description.trim()) {
+			pDesc.innerHTML = DOMPurify.sanitize(marked.parse(description, { breaks: true, async: false }) as string, {
+				ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'del', 's', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'hr', 'span'],
+				ALLOWED_ATTR: ['href', 'title', 'target', 'rel', 'class'],
+			});
+		} else {
+			pDesc.textContent = 'El contenido de tu mensaje aparecerá aquí.';
+		}
+	}
 	const pUser = document.getElementById('previewUsername');
 	if (pUser) pUser.textContent = username;
 	const pFooter = document.getElementById('previewFooterText');
