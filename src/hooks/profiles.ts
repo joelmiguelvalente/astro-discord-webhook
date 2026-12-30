@@ -1,4 +1,4 @@
-import { loadProfiles, saveProfiles, getActiveId, setActiveId, generateId, parseImportedProfiles, mergeImportedProfiles, applyProfileImport, type Profile } from './profile-storage';
+import { loadProfiles, saveProfiles, getActiveId, setActiveId, generateId, isValidWebhookUrl, parseImportedProfiles, mergeImportedProfiles, applyProfileImport, type Profile } from './profile-storage';
 import { bindImageUpload } from './image-upload';
 
 let editingId: string | null = null;
@@ -11,6 +11,12 @@ const btnCancelProfile = document.getElementById('btnCancelProfile');
 const btnDeleteProfile = document.getElementById('btnDeleteProfile');
 const pfColor = document.getElementById('pf_color') as HTMLInputElement | null;
 const pfColorHex = document.getElementById('pf_color_hex');
+const pfWebhookUrl = document.getElementById('pf_webhook_url') as HTMLInputElement | null;
+const pfWebhookError = document.getElementById('pf_webhook_error');
+const profileSearch = document.getElementById('profileSearch') as HTMLInputElement | null;
+const categoryFilter = document.getElementById('categoryFilter') as HTMLSelectElement | null;
+const profileCategories = document.getElementById('profileCategories') as HTMLDataListElement | null;
+const profilesEmpty = document.getElementById('profilesEmpty');
 const btnExportAll = document.getElementById('btnExportAll');
 const btnImportAll = document.getElementById('btnImportAll');
 const importAllInput = document.getElementById('importAllInput') as HTMLInputElement | null;
@@ -53,14 +59,35 @@ document.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') closeAllMenus();
 });
 
+function renderCategoryOptions() {
+	const categories = [...new Set(loadProfiles().map(p => (p.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+	const selected = categoryFilter?.value || '';
+	if (categoryFilter) {
+		categoryFilter.innerHTML = `<option value="">Todas las categorías</option>` + categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+		categoryFilter.value = categories.includes(selected) ? selected : '';
+	}
+	if (profileCategories) {
+		profileCategories.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+	}
+}
+
 function renderList() {
 	const profiles = loadProfiles();
 	const activeId = getActiveId();
 	if (btnExportAll) btnExportAll.textContent = `Exportar todos (${profiles.length})`;
+	renderCategoryOptions();
 	if (!profilesList) return;
 	profilesList.innerHTML = '';
 
-	profiles.forEach(p => {
+	const query = (profileSearch?.value || '').trim().toLowerCase();
+	const category = categoryFilter?.value || '';
+	const visible = profiles.filter(p =>
+		(!category || (p.category || '').trim() === category)
+		&& (!query || `${p.name} ${p.username || ''} ${p.category || ''}`.toLowerCase().includes(query))
+	);
+	if (profilesEmpty) profilesEmpty.classList.toggle('hidden', visible.length > 0);
+
+	visible.forEach(p => {
 		const li = document.createElement('li');
 		const isActive = p.id === activeId;
 		li.className = `flex items-center gap-1 min-w-0 px-3 py-2 rounded-md text-sm transition ${isActive ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-50'}`;
@@ -68,6 +95,7 @@ function renderList() {
 			<span class="profile-name flex flex-1 items-center gap-2 min-w-0 cursor-pointer">
 				<span class="inline-block shrink-0 w-2 h-2 rounded-full ${isActive ? 'bg-indigo-500' : 'bg-gray-300'}"></span>
 				<span class="truncate min-w-0">${escapeHtml(p.name)}</span>
+				${p.category ? `<span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-normal text-gray-500 max-w-24 truncate">${escapeHtml(p.category)}</span>` : ''}
 			</span>
 			<div class="profile-menu-wrap relative shrink-0">
 				<button type="button" class="menu-btn flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-indigo-600 hover:bg-white transition" data-id="${p.id}" title="Opciones del perfil" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del perfil">
@@ -77,6 +105,7 @@ function renderList() {
 					<button type="button" class="export-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Exportar (JSON)</button>
 					<button type="button" class="import-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Importar (JSON)</button>
 					<button type="button" class="edit-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Editar</button>
+					<button type="button" class="duplicate-btn block w-full text-left px-3 py-1.5 text-sm whitespace-nowrap text-gray-700 hover:bg-indigo-50 hover:text-indigo-700" data-id="${p.id}" role="menuitem">Duplicar</button>
 				</div>
 			</div>
 		`;
@@ -102,6 +131,7 @@ function renderList() {
 		li.querySelector('.export-btn')?.addEventListener('click', (e) => {
 			e.stopPropagation();
 			closeAllMenus();
+			if (!confirm('El JSON incluye la URL de este webhook en texto plano. Cualquiera con esa URL puede publicar en el canal. ¿Seguir y descargar?')) return;
 			const slug = p.name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || p.id;
 			downloadJson(p, `${slug}.json`);
 		});
@@ -115,6 +145,16 @@ function renderList() {
 			e.stopPropagation();
 			closeAllMenus();
 			fillForm(p);
+		});
+		li.querySelector('.duplicate-btn')?.addEventListener('click', (e) => {
+			e.stopPropagation();
+			closeAllMenus();
+			const profiles = loadProfiles();
+			const copy: Profile = { ...p, id: generateId(), name: `${p.name} (copia)` };
+			profiles.push(copy);
+			saveProfiles(profiles);
+			refresh();
+			fillForm(copy);
 		});
 		profilesList.appendChild(li);
 	});
@@ -132,6 +172,7 @@ function fillForm(profile: Profile) {
 		{ id: 'pf_avatar_url', key: 'avatar_url' },
 		{ id: 'pf_footer_text', key: 'footer_text' },
 		{ id: 'pf_footer_icon_url', key: 'footer_icon_url' },
+		{ id: 'pf_category', key: 'category' },
 	];
 	fields.forEach(({ id, key }) => {
 		const el = document.getElementById(id) as HTMLInputElement | null;
@@ -139,12 +180,21 @@ function fillForm(profile: Profile) {
 	});
 	if (pfColor) pfColor.value = profile.color || '#5865F2';
 	if (pfColorHex) pfColorHex.textContent = profile.color || '#5865F2';
+	showWebhookError('');
 	btnDeleteProfile?.classList.toggle('hidden', profile.id === 'default');
+}
+
+function showWebhookError(msg: string) {
+	if (!pfWebhookError) return;
+	pfWebhookError.textContent = msg;
+	pfWebhookError.classList.toggle('hidden', !msg);
+	pfWebhookUrl?.classList.toggle('border-red-400', !!msg);
 }
 
 function resetForm() {
 	editingId = null;
 	profileForm?.reset();
+	showWebhookError('');
 	if (profileFormTitle) profileFormTitle.textContent = 'Crear perfil';
 	const profileIdEl = document.getElementById('profileId') as HTMLInputElement | null;
 	if (profileIdEl) profileIdEl.value = '';
@@ -184,16 +234,25 @@ btnDeleteProfile?.addEventListener('click', () => {
 	window.dispatchEvent(new Event('profiles-updated'));
 });
 
+pfWebhookUrl?.addEventListener('input', () => showWebhookError(''));
+
 profileForm?.addEventListener('submit', (e) => {
 	e.preventDefault();
+	const webhookUrl = getField('pf_webhook_url');
+	if (webhookUrl && !isValidWebhookUrl(webhookUrl)) {
+		showWebhookError('La URL no parece un webhook valido de Discord (https://discord.com/api/webhooks/...).');
+		return;
+	}
+	showWebhookError('');
 	const profiles = loadProfiles();
 	const data = {
 		name: getField('pf_name'),
 		username: getField('pf_username'),
-		webhook_url: getField('pf_webhook_url'),
+		webhook_url: webhookUrl,
 		avatar_url: getField('pf_avatar_url'),
 		footer_text: getField('pf_footer_text'),
 		footer_icon_url: getField('pf_footer_icon_url'),
+		category: getField('pf_category'),
 		color: pfColor?.value || '#5865F2',
 	};
 
@@ -215,6 +274,7 @@ profileForm?.addEventListener('submit', (e) => {
 });
 
 btnExportAll?.addEventListener('click', () => {
+	if (!confirm('El JSON incluye las URLs de tus webhooks en texto plano. Cualquiera con una de esas URLs puede publicar en ese canal. ¿Seguir y descargar el respaldo?')) return;
 	const stamp = new Date().toISOString().slice(0, 10);
 	downloadJson(loadProfiles(), `discord-perfiles-${stamp}.json`);
 });
@@ -252,6 +312,9 @@ importProfileInput?.addEventListener('change', async () => {
 		importTargetId = null;
 	}
 });
+
+profileSearch?.addEventListener('input', renderList);
+categoryFilter?.addEventListener('change', renderList);
 
 bindImageUpload('pf_avatar_url', 'pf_avatar_file', 'pf_avatar_status');
 bindImageUpload('pf_footer_icon_url', 'pf_footer_icon_file', 'pf_footer_icon_status');

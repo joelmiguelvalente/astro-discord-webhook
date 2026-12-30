@@ -1,6 +1,18 @@
 export const STORAGE_KEY = 'discord_profiles';
 export const ACTIVE_KEY = 'discord_active_profile';
 
+/** Validacion basica de la URL de un webhook de Discord. */
+export function isValidWebhookUrl(value: string): boolean {
+	try {
+		const url = new URL(value);
+		return (url.hostname === 'discord.com' || url.hostname === 'canary.discord.com' || url.hostname === 'ptb.discord.com')
+			&& /^\/api(\/v\d+)?\/webhooks\/\d+\/[A-Za-z0-9_-]+$/.test(url.pathname.replace(/\/$/, ''))
+			&& (url.protocol === 'https:' || url.protocol === 'http:');
+	} catch {
+		return false;
+	}
+}
+
 export interface Profile {
 	id: string;
 	name: string;
@@ -10,6 +22,7 @@ export interface Profile {
 	footer_text: string;
 	footer_icon_url: string;
 	color: string;
+	category?: string;
 }
 
 export const DEFAULT_PROFILE: Profile = {
@@ -59,14 +72,14 @@ export function generateId(): string {
 	return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-const STRING_FIELDS = ['name', 'username', 'webhook_url', 'avatar_url', 'footer_text', 'footer_icon_url'] as const;
+const STRING_FIELDS = ['name', 'username', 'webhook_url', 'avatar_url', 'footer_text', 'footer_icon_url', 'category'] as const;
 
 function normalizeProfile(raw: unknown): Profile {
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 		throw new Error('Cada perfil debe ser un objeto JSON.');
 	}
 	const obj = raw as Record<string, unknown>;
-	const profile = { id: '', name: '', username: '', webhook_url: '', avatar_url: '', footer_text: '', footer_icon_url: '', color: '#5865F2' } as Profile;
+	const profile = { id: '', name: '', username: '', webhook_url: '', avatar_url: '', footer_text: '', footer_icon_url: '', color: '#5865F2', category: '' } as Profile;
 	for (const field of STRING_FIELDS) {
 		profile[field] = typeof obj[field] === 'string' ? obj[field].trim() : '';
 	}
