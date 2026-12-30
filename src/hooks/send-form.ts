@@ -118,7 +118,8 @@ function setImageOrLetter(el: HTMLElement | null, url: string, letter: string, r
 function updatePreview() {
 	const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null)?.value || '';
 	const title = val('title');
-	const description = val('description');
+	const mde = getEasyMde();
+	const description = mde?.value ? mde.value() : val('description');
 	const username = val('username') || 'Bot';
 	const avatar = val('avatar_url');
 	const footerText = val('footer_text');
@@ -172,12 +173,22 @@ function renderFileNames(container: HTMLElement, files: FileList | null, cls: st
 	document.getElementById(id)?.addEventListener('input', updatePreview);
 });
 
-// Editor markdown: sincronizar vista previa
-window.addEventListener('load', () => {
+// Editor markdown: sincronizar vista previa (CodeMirror no actualiza el textarea al teclear)
+function attachEditor(): boolean {
 	const mde = getEasyMde();
-	if (mde?.codemirror) mde.codemirror.on('change', updatePreview);
+	if (!mde?.codemirror) return false;
+	mde.codemirror.on('change', updatePreview);
 	updatePreview();
-});
+	return true;
+}
+
+if (!attachEditor()) {
+	window.addEventListener('easymde-ready', attachEditor);
+	let tries = 0;
+	const retry = window.setInterval(() => {
+		if (attachEditor() || ++tries > 50) window.clearInterval(retry);
+	}, 100);
+}
 
 // Drag & drop
 const dropzone = document.getElementById('dropzone');

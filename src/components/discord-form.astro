@@ -206,8 +206,8 @@
 </script>
 <script is:inline src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
 <script is:inline>
-	document.addEventListener('DOMContentLoaded', function() {
-		if (typeof EasyMDE !== 'undefined') {
+	function initEasyMde() {
+		if (typeof EasyMDE !== 'undefined' && !window.__easyMde) {
 			window.__easyMde = new EasyMDE({
 				element: document.getElementById('description'),
 				autosave: { enabled: false },
@@ -221,6 +221,9 @@
 				],
 				status: false,
 			});
+			window.dispatchEvent(new Event('easymde-ready'));
 		}
-	});
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEasyMde);
+	else initEasyMde();
 </script>
